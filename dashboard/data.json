@@ -1,0 +1,391 @@
+{
+  "meta": {
+    "dateRange": "Dec 2010 - Dec 2011",
+    "latestYear": 2011,
+    "priorYear": 2010
+  },
+  "kpis": {
+    "totalRevenue": 10642110.8,
+    "totalOrders": 19960,
+    "totalCustomers": 4338,
+    "avgOrderValue": 533.17,
+    "revYoY": 1095.5,
+    "ordYoY": 1080.3,
+    "custYoY": 376.7,
+    "aovYoY": 1.3
+  },
+  "monthlyByYear": {
+    "2010": {
+      "labels": [
+        "Dec"
+      ],
+      "values": [
+        821.5
+      ]
+    },
+    "2011": {
+      "labels": [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec"
+      ],
+      "values": [
+        689.8,
+        522.5,
+        716.2,
+        537.0,
+        769.3,
+        760.5,
+        718.1,
+        757.8,
+        1056.4,
+        1151.3,
+        1503.9,
+        637.8
+      ]
+    }
+  },
+  "weeklyOrders": [
+    727,
+    583,
+    285,
+    348,
+    282,
+    334,
+    321,
+    264,
+    344,
+    362,
+    351,
+    349,
+    385,
+    418,
+    385,
+    435,
+    421,
+    567,
+    497,
+    414,
+    394,
+    448,
+    456,
+    338,
+    385,
+    393,
+    414,
+    382,
+    367,
+    356,
+    402,
+    420,
+    468,
+    488,
+    549,
+    529,
+    545,
+    519,
+    609,
+    748,
+    782,
+    719,
+    792,
+    385
+  ],
+  "topProducts": [
+    {
+      "name": "DOTCOM POSTAGE",
+      "val": 206.2,
+      "pct": 100
+    },
+    {
+      "name": "REGENCY CAKESTAND 3 TIER",
+      "val": 174.2,
+      "pct": 84
+    },
+    {
+      "name": "PAPER CRAFT , LITTLE BIRDIE",
+      "val": 168.5,
+      "pct": 82
+    },
+    {
+      "name": "WHITE HANGING HEART T-LIGHT HOLDER",
+      "val": 106.2,
+      "pct": 52
+    },
+    {
+      "name": "PARTY BUNTING",
+      "val": 99.4,
+      "pct": 48
+    },
+    {
+      "name": "JUMBO BAG RED RETROSPOT",
+      "val": 94.2,
+      "pct": 46
+    },
+    {
+      "name": "MEDIUM CERAMIC TOP STORAGE JAR",
+      "val": 81.7,
+      "pct": 40
+    },
+    {
+      "name": "POSTAGE",
+      "val": 78.1,
+      "pct": 38
+    }
+  ],
+  "topCountries": [
+    {
+      "name": "United Kingdom",
+      "val": 9001.7,
+      "pct": 84.6
+    },
+    {
+      "name": "Netherlands",
+      "val": 285.4,
+      "pct": 2.7
+    },
+    {
+      "name": "EIRE",
+      "val": 283.1,
+      "pct": 2.7
+    },
+    {
+      "name": "Germany",
+      "val": 228.7,
+      "pct": 2.1
+    },
+    {
+      "name": "France",
+      "val": 209.6,
+      "pct": 2.0
+    },
+    {
+      "name": "Australia",
+      "val": 138.5,
+      "pct": 1.3
+    },
+    {
+      "name": "Spain",
+      "val": 61.6,
+      "pct": 0.6
+    },
+    {
+      "name": "Switzerland",
+      "val": 57.1,
+      "pct": 0.5
+    }
+  ],
+  "countryMonthly": {
+    "United Kingdom": {
+      "labels": [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec"
+      ],
+      "values": [
+        560.0,
+        429.0,
+        584.8,
+        475.7,
+        638.1,
+        618.3,
+        600.9,
+        606.8,
+        895.1,
+        935.4,
+        1319.9,
+        591.6
+      ]
+    },
+    "Netherlands": {
+      "labels": [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec"
+      ],
+      "values": [
+        26.6,
+        23.0,
+        22.4,
+        3.0,
+        29.2,
+        26.9,
+        0.0,
+        40.3,
+        26.9,
+        40.7,
+        25.9,
+        11.7
+      ]
+    },
+    "EIRE": {
+      "labels": [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec"
+      ],
+      "values": [
+        21.9,
+        12.2,
+        22.2,
+        7.6,
+        18.0,
+        24.9,
+        42.7,
+        18.3,
+        42.9,
+        24.3,
+        30.7,
+        7.3
+      ]
+    },
+    "Germany": {
+      "labels": [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec"
+      ],
+      "values": [
+        16.9,
+        9.6,
+        14.4,
+        12.3,
+        25.7,
+        13.2,
+        16.4,
+        19.2,
+        18.1,
+        31.6,
+        28.0,
+        8.0
+      ]
+    },
+    "France": {
+      "labels": [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec"
+      ],
+      "values": [
+        17.7,
+        8.5,
+        14.6,
+        5.5,
+        17.6,
+        16.3,
+        10.0,
+        13.8,
+        23.4,
+        33.5,
+        31.7,
+        7.3
+      ]
+    }
+  },
+  "dowRevenue": {
+    "labels": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday"
+    ],
+    "values": [
+      1775.8,
+      2175.7,
+      1847.1,
+      2199.3,
+      1837.5,
+      0.0,
+      806.8
+    ]
+  },
+  "insights": [
+    {
+      "icon": "&#128200;",
+      "color": "#eaf3de",
+      "title": "Revenue changed 1095.5% year-over-year",
+      "body": "Total revenue reached GBP 10642111 across 19960 invoices. The strongest market is United Kingdom, which contributes 84.6% of all revenue."
+    },
+    {
+      "icon": "&#127757;",
+      "color": "#e6f1fb",
+      "title": "United Kingdom dominates at 84.6% of total revenue",
+      "body": "United Kingdom is the single largest market. The next 4 markets combined contribute 9.5% of revenue. Consider expanding marketing investment in markets 2-5 for faster growth."
+    },
+    {
+      "icon": "&#128230;",
+      "color": "#faeeda",
+      "title": "A handful of products drive most revenue",
+      "body": "The top product \"DOTCOM POSTAGE\" generates GBP 206.2K. Prioritise top 8 products for inventory and marketing spend."
+    },
+    {
+      "icon": "&#128197;",
+      "color": "#eaf3de",
+      "title": "Nov is the peak revenue month - prepare early",
+      "body": "Sales peak in Nov every year. Start inventory build-up 60-90 days before Nov and run promotional campaigns in the lead-up month to maximise conversion."
+    },
+    {
+      "icon": "&#128100;",
+      "color": "#e6f1fb",
+      "title": "Avg order value is GBP 533 - push bundles to raise it",
+      "body": "With 4338 unique customers, a 10% AOV lift adds GBP 53 per order. Introduce product bundles and minimum-spend free shipping thresholds."
+    }
+  ]
+}

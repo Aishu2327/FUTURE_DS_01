@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sales Analytics Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --blue:   #2a78d6;
+  --green:  #1baf7a;
+  --amber:  #eda100;
+  --violet: #4a3aa7;
+  --red:    #e34948;
+  --gray:   #888780;
+  --surface-0: #f4f3f0;
+  --surface-1: #f0efec;
+  --text-primary:   #0b0b0b;
+  --text-secondary: #52514e;
+  --text-muted:     #898781;
+  --border:       rgba(11,11,11,0.10);
+  --border-strong:rgba(11,11,11,0.18);
+  --radius: 8px;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--surface-0);
+  color: var(--text-primary);
+  min-height: 100vh;
+}
+
+/* NAV */
+.topnav {
+  background: #fff;
+  border-bottom: 0.5px solid var(--border-strong);
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.brand        { display: flex; align-items: center; gap: 12px; }
+.brand-icon   { width: 36px; height: 36px; background: var(--blue); border-radius: 8px;
+                display: flex; align-items: center; justify-content: center;
+                color: #fff; font-size: 18px; }
+.brand-name   { font-size: 15px; font-weight: 600; }
+.brand-sub    { font-size: 11px; color: var(--text-muted); }
+.nav-badges   { display: flex; gap: 8px; align-items: center; }
+.badge        { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: var(--radius); }
+.badge-green  { background: #eaf3de; color: #3b6d11; }
+.badge-gray   { background: var(--surface-1); color: var(--text-muted);
+                border: 0.5px solid var(--border-strong); font-weight: 400; }
+
+/* LAYOUT */
+.page { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+/* LOADING */
+.loading { text-align: center; padding: 4rem; color: var(--text-muted); font-size: 14px; }
+.spinner { width: 32px; height: 32px; border: 3px solid var(--border-strong);
+           border-top-color: var(--blue); border-radius: 50%;
+           animation: spin 0.8s linear infinite; margin: 0 auto 1rem; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* TABS */
+.tabs { display: flex; gap: 2px; margin-bottom: 2rem;
+        border-bottom: 1px solid var(--border-strong); }
+.tab  { padding: 10px 18px; font-size: 13px; font-weight: 500; cursor: pointer;
+        color: var(--text-muted); border: none; background: none;
+        border-bottom: 2px solid transparent; margin-bottom: -1px;
+        transition: color 0.15s, border-color 0.15s; }
+.tab.active           { color: var(--blue); border-bottom-color: var(--blue); }
+.tab:hover:not(.active){ color: var(--text-primary); }
+
+/* SECTIONS */
+.section-view        { display: none; }
+.section-view.active { display: block; }
+
+/* KPI ROW */
+.kpi-row  { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 1.5rem; }
+.kpi      { background: #fff; border-radius: var(--radius);
+            border: 0.5px solid var(--border-strong); padding: 1.1rem 1.2rem; }
+.kpi-label{ font-size: 11px; color: var(--text-muted); text-transform: uppercase;
+            letter-spacing: 0.05em; margin-bottom: 6px; }
+.kpi-val  { font-size: 26px; font-weight: 700; line-height: 1; }
+.kpi-delta{ font-size: 12px; margin-top: 6px; }
+.up   { color: #3b6d11; }
+.down { color: #a32d2d; }
+
+/* CARDS */
+.card       { background: #fff; border-radius: 12px;
+              border: 0.5px solid var(--border-strong); padding: 1.2rem 1.4rem; }
+.card-title { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+.card-sub   { font-size: 12px; color: var(--text-muted); margin-bottom: 14px; }
+
+/* GRIDS */
+.grid2    { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.grid3    { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 16px; }
+.grid-full{ margin-bottom: 16px; }
+
+/* CHART */
+.chart-wrap { position: relative; width: 100%; }
+
+/* LEGEND */
+.legend   { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; }
+.leg-item { display: flex; align-items: center; gap: 5px;
+            font-size: 12px; color: var(--text-secondary); }
+.leg-dot  { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+/* PRODUCT ROWS */
+.product-row { display: flex; align-items: center; gap: 10px; padding: 9px 0;
+               border-bottom: 0.5px solid var(--border); }
+.product-row:last-child { border-bottom: none; }
+.pr-rank     { font-size: 11px; color: var(--text-muted); width: 18px; font-weight: 600; flex-shrink: 0; }
+.pr-name     { font-size: 12px; flex: 1; color: var(--text-primary); }
+.pr-bar-wrap { width: 90px; height: 6px; background: var(--surface-1);
+               border-radius: 3px; overflow: hidden; flex-shrink: 0; }
+.pr-bar      { height: 6px; border-radius: 3px; background: var(--blue); }
+.pr-val      { font-size: 12px; font-weight: 600; width: 60px; text-align: right; flex-shrink: 0; }
+
+/* COUNTRY ROWS */
+.country-row { display: flex; align-items: center; justify-content: space-between;
+               padding: 9px 0; border-bottom: 0.5px solid var(--border); }
+.country-row:last-child { border-bottom: none; }
+.cr-info { display: flex; align-items: center; gap: 8px; }
+.cr-dot  { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.cr-name { font-size: 13px; }
+.cr-val  { font-size: 13px; font-weight: 700; }
+.cr-pct  { font-size: 11px; color: var(--text-muted); text-align: right; }
+
+/* INSIGHT BOX */
+.insight-box   { background: #e6f1fb; border: 0.5px solid #b5d4f4;
+                 border-radius: var(--radius); padding: 12px 14px; margin-top: 14px; }
+.insight-box p { font-size: 13px; color: #0c447c; line-height: 1.7; }
+
+/* REC CARDS */
+.rec-card  { background: var(--surface-1); border-radius: var(--radius);
+             border: 0.5px solid var(--border-strong);
+             padding: 14px 16px; margin-bottom: 12px;
+             display: flex; gap: 14px; align-items: flex-start; }
+.rec-icon  { width: 36px; height: 36px; border-radius: var(--radius);
+             display: flex; align-items: center; justify-content: center;
+             flex-shrink: 0; font-size: 18px; }
+.rec-title { font-size: 14px; font-weight: 600; margin-bottom: 5px; }
+.rec-body  { font-size: 13px; color: var(--text-secondary); line-height: 1.7; }
+
+/* ERROR BOX */
+.error-box { background: #fef0f0; border: 1px solid #f5c2c2; border-radius: var(--radius);
+             padding: 1.5rem; font-size: 13px; color: #7c2020; line-height: 1.8; }
+.error-box code { background: #fde8e8; padding: 2px 6px; border-radius: 4px; font-size: 12px; }
+
+/* FOOTER */
+.footer { text-align: center; font-size: 12px; color: var(--text-muted);
+          margin-top: 3rem; padding-top: 1.5rem;
+          border-top: 0.5px solid var(--border-strong); }
+
+/* RESPONSIVE */
+@media (max-width: 720px) {
+  .kpi-row        { grid-template-columns: repeat(2,1fr); }
+  .grid2, .grid3  { grid-template-columns: 1fr; }
+  .page           { padding: 1rem 1rem 3rem; }
+  .topnav         { padding: 0 1rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="topnav">
+  <div class="brand">
+    <div class="brand-icon">&#128202;</div>
+    <div>
+      <div class="brand-name">Online Retail Analytics</div>
+      <div class="brand-sub" id="nav-daterange">Loading...</div>
+    </div>
+  </div>
+  <div class="nav-badges">
+    <span class="badge badge-green" id="nav-yoy">...</span>
+    <span class="badge badge-gray"  id="nav-period">...</span>
+  </div>
+</nav>
+
+<div class="page">
+
+  <!-- LOADING -->
+  <div id="loading" class="loading">
+    <div class="spinner"></div>
+    Loading dashboard from data.json...
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dashboard" style="display:none;">
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('overview',this)">Overview</button>
+      <button class="tab" onclick="switchTab('products',this)">Products</button>
+      <button class="tab" onclick="switchTab('countries',this)">Countries</button>
+      <button class="tab" onclick="switchTab('insights',this)">Insights</button>
+    </div>
+
+    <!-- OVERVIEW -->
+    <div id="overview" class="section-view active">
+      <div class="kpi-row" id="kpi-row"></div>
+      <div class="grid3">
+        <div class="card">
+          <div class="card-title">Monthly Revenue</div>
+          <div class="card-sub" id="rev-card-sub">By year</div>
+          <div class="legend" id="rev-legend"></div>
+          <div class="chart-wrap" style="height:220px;">
+            <canvas id="revenueChart"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Revenue by Country</div>
+          <div class="card-sub">Top 5 share of total</div>
+          <div class="chart-wrap" style="height:190px;">
+            <canvas id="catChart"></canvas>
+          </div>
+          <div class="legend" id="country-donut-legend" style="margin-top:10px;margin-bottom:0;"></div>
+        </div>
+      </div>
+      <div class="grid-full">
+        <div class="card">
+          <div class="card-title">Weekly Order Volume</div>
+          <div class="card-sub">Number of invoices per week across full dataset</div>
+          <div class="chart-wrap" style="height:140px;">
+            <canvas id="ordersChart"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="grid-full">
+        <div class="card">
+          <div class="card-title">Revenue by Day of Week</div>
+          <div class="card-sub">Total revenue (GBP K) grouped by order day</div>
+          <div class="chart-wrap" style="height:160px;">
+            <canvas id="dowChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRODUCTS -->
+    <div id="products" class="section-view">
+      <div class="grid2">
+        <div class="card">
+          <div class="card-title">Top 8 Products by Revenue</div>
+          <div class="card-sub">Ranked by total revenue across all years</div>
+          <div id="topProducts"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Monthly Revenue by Top 5 Countries</div>
+          <div class="card-sub" id="stacked-sub">Latest year - stacked</div>
+          <div class="legend" id="stacked-legend"></div>
+          <div class="chart-wrap" style="height:300px;">
+            <canvas id="stackedChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COUNTRIES -->
+    <div id="countries" class="section-view">
+      <div class="grid2">
+        <div class="card">
+          <div class="card-title">Revenue by Country</div>
+          <div class="card-sub">Top 8 countries - total revenue</div>
+          <div id="countryList"></div>
+          <div class="insight-box">
+            <p id="country-insight-text"></p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Revenue Distribution</div>
+          <div class="card-sub">Top 8 countries - horizontal bar</div>
+          <div class="chart-wrap" style="height:300px;">
+            <canvas id="countryBarChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INSIGHTS -->
+    <div id="insights" class="section-view">
+      <div style="font-size:13px;color:var(--text-muted);margin-bottom:1.5rem;
+                  padding:12px 14px;background:#fff;border-radius:var(--radius);
+                  border:0.5px solid var(--border-strong);">
+        &#128203; <strong>Executive Summary:</strong>
+        <span id="exec-summary"></span>
+      </div>
+      <div id="rec-cards"></div>
+    </div>
+
+    <div class="footer">
+      <p>Online Retail Analytics Dashboard - Built with Python + Chart.js - Data Science and Analytics Internship</p>
+      <p style="margin-top:4px;" id="footer-range"></p>
+    </div>
+
+  </div><!-- /dashboard -->
+</div><!-- /page -->
+
+<script>
+/* ============================================================
+   COLOUR PALETTE + HELPERS
+   ============================================================ */
+var COLORS = ['#2a78d6','#1baf7a','#eda100','#4a3aa7','#e34948','#888780','#00a8c6','#e56b00'];
+var GRID   = '#e8e7e0';
+var TICK   = '#898781';
+var TF     = { size: 11 };
+
+function noLegend() {
+  return { legend: { display: false } };
+}
+
+function fmtGBP(val) {
+  return 'GBP ' + Number(val).toLocaleString('en-GB', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+}
+
+function switchTab(id, el) {
+  document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+  document.querySelectorAll('.section-view').forEach(function(s) { s.classList.remove('active'); });
+  el.classList.add('active');
+  document.getElementById(id).classList.add('active');
+}
+
+/* ============================================================
+   LOAD DATA.JSON AND RENDER
+   ============================================================ */
+fetch('data.json')
+  .then(function(r) {
+    if (!r.ok) { throw new Error('HTTP ' + r.status + ' - data.json not found'); }
+    return r.json();
+  })
+  .then(function(D) {
+    document.getElementById('loading').style.display   = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+    renderNav(D);
+    renderKPIs(D);
+    renderRevenue(D);
+    renderDonut(D);
+    renderWeekly(D);
+    renderDow(D);
+    renderProducts(D);
+    renderStacked(D);
+    renderCountryList(D);
+    renderCountryBar(D);
+    renderInsights(D);
+  })
+  .catch(function(err) {
+    document.getElementById('loading').innerHTML =
+      '<div class="error-box">' +
+      '<strong>Could not load data.json</strong><br><br>' +
+      'Steps to fix:<br>' +
+      '1. Open <code>notebooks/sales_analysis.ipynb</code> in VS Code<br>' +
+      '2. Click <strong>Run All</strong> (top menu: Run > Run All Cells)<br>' +
+      '3. Wait until the last cell prints "Dashboard data exported successfully!"<br>' +
+      '4. Check that <code>dashboard/data.json</code> now exists<br>' +
+      '5. In VS Code install the <strong>Live Server</strong> extension<br>' +
+      '6. Right-click <code>index.html</code> in the file explorer and choose <strong>Open with Live Server</strong><br><br>' +
+      '<em>Error: ' + err.message + '</em>' +
+      '</div>';
+  });
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+
+function renderNav(D) {
+  document.getElementById('nav-daterange').textContent = D.meta.dateRange;
+  document.getElementById('nav-period').textContent    = D.meta.dateRange;
+  var yoy   = D.kpis.revYoY;
+  var arrow = yoy >= 0 ? 'Up' : 'Down';
+  document.getElementById('nav-yoy').textContent = arrow + ' ' + Math.abs(yoy) + '% Revenue YoY';
+  if (yoy < 0) {
+    document.getElementById('nav-yoy').classList.remove('badge-green');
+    document.getElementById('nav-yoy').style.background = '#fef0f0';
+    document.getElementById('nav-yoy').style.color      = '#a32d2d';
+  }
+  document.getElementById('footer-range').textContent =
+    'Dataset: Online Retail - ' + D.meta.dateRange + ' - ' + Object.keys(D.monthlyByYear).join(' & ');
+}
+
+function renderKPIs(D) {
+  var k = D.kpis;
+  var cards = [
+    { label: 'Total Revenue',    val: 'GBP ' + Number(k.totalRevenue).toLocaleString(),   delta: k.revYoY  },
+    { label: 'Total Invoices',   val: Number(k.totalOrders).toLocaleString(),              delta: k.ordYoY  },
+    { label: 'Unique Customers', val: Number(k.totalCustomers).toLocaleString(),           delta: k.custYoY },
+    { label: 'Avg Order Value',  val: 'GBP ' + Number(k.avgOrderValue).toLocaleString(),  delta: k.aovYoY  },
+  ];
+  var row = document.getElementById('kpi-row');
+  cards.forEach(function(c) {
+    var up    = c.delta >= 0;
+    var arrow = up ? '&#9650;' : '&#9660;';
+    row.innerHTML +=
+      '<div class="kpi">' +
+        '<div class="kpi-label">' + c.label + '</div>' +
+        '<div class="kpi-val">'   + c.val   + '</div>' +
+        '<div class="kpi-delta ' + (up ? 'up' : 'down') + '">' +
+          arrow + ' ' + Math.abs(c.delta) + '% vs prior year' +
+        '</div>' +
+      '</div>';
+  });
+}
+
+function renderRevenue(D) {
+  var years    = Object.keys(D.monthlyByYear).sort();
+  var labels   = D.monthlyByYear[years[years.length - 1]].labels;
+  var datasets = years.map(function(yr, i) {
+    return {
+      label:           yr,
+      data:            D.monthlyByYear[yr].values,
+      backgroundColor: COLORS[i],
+      borderRadius:    4,
+      borderSkipped:   false
+    };
+  });
+
+  var leg = document.getElementById('rev-legend');
+  years.forEach(function(yr, i) {
+    leg.innerHTML +=
+      '<span class="leg-item">' +
+        '<span class="leg-dot" style="background:' + COLORS[i] + ';"></span>' +
+        yr +
+      '</span>';
+  });
+  document.getElementById('rev-card-sub').textContent =
+    years.join(' vs ') + ' - monthly revenue (GBP K)';
+
+  new Chart(document.getElementById('revenueChart'), {
+    type: 'bar',
+    data: { labels: labels, datasets: datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: function(c) { return 'GBP ' + c.raw + 'K'; } } } },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: TF, color: TICK }, border: { display: false } },
+        y: { grid: { color: GRID },    ticks: { font: TF, color: TICK, callback: function(v) { return 'GBP ' + v + 'K'; } }, border: { display: false } }
+      }
+    }
+  });
+}
+
+function renderDonut(D) {
+  var top5   = D.topCountries.slice(0, 5);
+  var labels = top5.map(function(c) { return c.name; });
+  var vals   = top5.map(function(c) { return c.pct; });
+
+  var leg = document.getElementById('country-donut-legend');
+  top5.forEach(function(c, i) {
+    leg.innerHTML +=
+      '<span class="leg-item">' +
+        '<span class="leg-dot" style="background:' + COLORS[i] + ';"></span>' +
+        c.name + ' ' + c.pct + '%' +
+      '</span>';
+  });
+
+  new Chart(document.getElementById('catChart'), {
+    type: 'doughnut',
+    data: {
+      labels: labels,
+      datasets: [{ data: vals, backgroundColor: COLORS.slice(0, 5), borderWidth: 3, borderColor: '#fff' }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '65%',
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: function(c) { return c.label + ': ' + c.raw + '%'; } } } }
+    }
+  });
+}
+
+function renderWeekly(D) {
+  var data   = D.weeklyOrders;
+  var labels = data.map(function(_, i) { return 'Wk ' + (i + 1); });
+  new Chart(document.getElementById('ordersChart'), {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Orders', data: data,
+        borderColor: '#1baf7a', borderWidth: 2, pointRadius: 0,
+        tension: 0.4, fill: true, backgroundColor: 'rgba(27,175,122,0.07)'
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { maxTicksLimit: 8, font: { size: 10 }, color: TICK }, border: { display: false } },
+        y: { grid: { color: GRID },    ticks: { font: { size: 10 }, color: TICK }, border: { display: false } }
+      }
+    }
+  });
+}
+
+function renderDow(D) {
+  var shortLabels = D.dowRevenue.labels.map(function(d) { return d.slice(0, 3); });
+  new Chart(document.getElementById('dowChart'), {
+    type: 'bar',
+    data: {
+      labels: shortLabels,
+      datasets: [{
+        label: 'Revenue (GBP K)', data: D.dowRevenue.values,
+        backgroundColor: '#eda100', borderRadius: 4
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: TF, color: TICK }, border: { display: false } },
+        y: { grid: { color: GRID },    ticks: { font: TF, color: TICK, callback: function(v) { return 'GBP ' + v + 'K'; } }, border: { display: false } }
+      }
+    }
+  });
+}
+
+function renderProducts(D) {
+  var box = document.getElementById('topProducts');
+  D.topProducts.forEach(function(p, i) {
+    box.innerHTML +=
+      '<div class="product-row">' +
+        '<span class="pr-rank">' + (i + 1) + '</span>' +
+        '<span class="pr-name">' + p.name + '</span>' +
+        '<div class="pr-bar-wrap"><div class="pr-bar" style="width:' + p.pct + '%;"></div></div>' +
+        '<span class="pr-val">GBP ' + p.val + 'K</span>' +
+      '</div>';
+  });
+}
+
+function renderStacked(D) {
+  var countries = Object.keys(D.countryMonthly);
+  var labels    = D.countryMonthly[countries[0]].labels;
+  var leg       = document.getElementById('stacked-legend');
+
+  var datasets = countries.map(function(c, i) {
+    return {
+      label:           c,
+      data:            D.countryMonthly[c].values,
+      backgroundColor: COLORS[i],
+      borderRadius:    i === countries.length - 1 ? [4, 4, 0, 0] : 0
+    };
+  });
+
+  countries.forEach(function(c, i) {
+    leg.innerHTML +=
+      '<span class="leg-item">' +
+        '<span class="leg-dot" style="background:' + COLORS[i] + ';"></span>' +
+        c +
+      '</span>';
+  });
+  document.getElementById('stacked-sub').textContent =
+    D.meta.latestYear + ' - revenue by country (GBP K)';
+
+  new Chart(document.getElementById('stackedChart'), {
+    type: 'bar',
+    data: { labels: labels, datasets: datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { stacked: true, grid: { display: false }, ticks: { font: TF, color: TICK }, border: { display: false } },
+        y: { stacked: true, grid: { color: GRID },    ticks: { font: TF, color: TICK, callback: function(v) { return 'GBP ' + v + 'K'; } }, border: { display: false } }
+      }
+    }
+  });
+}
+
+function renderCountryList(D) {
+  var box = document.getElementById('countryList');
+  D.topCountries.forEach(function(c, i) {
+    box.innerHTML +=
+      '<div class="country-row">' +
+        '<div class="cr-info">' +
+          '<div class="cr-dot" style="background:' + COLORS[i % 8] + ';"></div>' +
+          '<span class="cr-name">' + c.name + '</span>' +
+        '</div>' +
+        '<div style="text-align:right;">' +
+          '<div class="cr-val">GBP ' + c.val + 'K</div>' +
+          '<div class="cr-pct">' + c.pct + '% of total</div>' +
+        '</div>' +
+      '</div>';
+  });
+
+  var top = D.topCountries[0];
+  var next4pct = D.topCountries.slice(1, 5).reduce(function(s, c) { return s + c.pct; }, 0);
+  document.getElementById('country-insight-text').innerHTML =
+    '<strong>Key finding:</strong> <strong>' + top.name + '</strong> generates ' +
+    top.pct + '% of all revenue (GBP ' + top.val + 'K). ' +
+    'The next 4 markets combined account for ' + next4pct.toFixed(1) + '% of revenue.';
+}
+
+function renderCountryBar(D) {
+  new Chart(document.getElementById('countryBarChart'), {
+    type: 'bar',
+    data: {
+      labels:   D.topCountries.map(function(c) { return c.name; }),
+      datasets: [{
+        label:           'Revenue (GBP K)',
+        data:            D.topCountries.map(function(c) { return c.val; }),
+        backgroundColor: COLORS.slice(0, D.topCountries.length),
+        borderRadius:    4
+      }]
+    },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: function(c) { return 'GBP ' + c.raw + 'K'; } } } },
+      scales: {
+        x: { grid: { color: GRID }, ticks: { font: TF, color: TICK, callback: function(v) { return 'GBP ' + v + 'K'; } }, border: { display: false } },
+        y: { grid: { display: false }, ticks: { font: { size: 11 }, color: TICK }, border: { display: false } }
+      }
+    }
+  });
+}
+
+function renderInsights(D) {
+  var k = D.kpis;
+  document.getElementById('exec-summary').textContent =
+    ' Total revenue is GBP ' + Number(k.totalRevenue).toLocaleString() +
+    ' across ' + Number(k.totalOrders).toLocaleString() + ' invoices and ' +
+    Number(k.totalCustomers).toLocaleString() + ' unique customers. Revenue changed ' +
+    (k.revYoY > 0 ? '+' : '') + k.revYoY + '% year-over-year. ' +
+    'Average order value is GBP ' + Number(k.avgOrderValue).toLocaleString() + '.';
+
+  var box = document.getElementById('rec-cards');
+  D.insights.forEach(function(ins) {
+    box.innerHTML +=
+      '<div class="rec-card">' +
+        '<div class="rec-icon" style="background:' + ins.color + ';">' + ins.icon + '</div>' +
+        '<div>' +
+          '<div class="rec-title">' + ins.title + '</div>' +
+          '<div class="rec-body">'  + ins.body  + '</div>' +
+        '</div>' +
+      '</div>';
+  });
+}
+</script>
+</body>
+</html>
